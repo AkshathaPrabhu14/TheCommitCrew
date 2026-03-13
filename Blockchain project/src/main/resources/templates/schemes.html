@@ -1,0 +1,84 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="fragments/layout :: layout('Schemes','Eligibility rules + benefit configuration', ~{::content})">
+  <th:block th:fragment="content">
+    <div class="row g-3">
+      <div class="col-lg-5">
+        <div class="card">
+          <div class="card-header fw-semibold"><i class="bi bi-plus-square me-1"></i> Add scheme</div>
+          <div class="card-body">
+            <form method="post" action="/schemes" th:object="${form}">
+              <div class="row g-2">
+                <div class="col-md-4 mb-2">
+                  <label class="form-label">Code</label>
+                  <input class="form-control" th:field="*{code}" placeholder="e.g. EDU01" />
+                </div>
+                <div class="col-md-8 mb-2">
+                  <label class="form-label">Name</label>
+                  <input class="form-control" th:field="*{name}" />
+                </div>
+              </div>
+              <div class="mb-2">
+                <label class="form-label">Description</label>
+                <textarea class="form-control" rows="3" th:field="*{description}"></textarea>
+              </div>
+              <div class="row g-2">
+                <div class="col-md-4 mb-2">
+                  <label class="form-label">Benefit amount</label>
+                  <input class="form-control" type="number" step="0.01" th:field="*{benefitAmount}" />
+                </div>
+                <div class="col-md-4 mb-2">
+                  <label class="form-label">Min age</label>
+                  <input class="form-control" type="number" th:field="*{minAge}" />
+                </div>
+                <div class="col-md-4 mb-2">
+                  <label class="form-label">Max age</label>
+                  <input class="form-control" type="number" th:field="*{maxAge}" />
+                </div>
+              </div>
+              <div class="mb-2">
+                <label class="form-label">Max annual income</label>
+                <input class="form-control" type="number" step="0.01" th:field="*{maxAnnualIncome}" />
+              </div>
+              <button class="btn btn-success w-100 mt-2" type="submit">
+                <i class="bi bi-check2-circle me-1"></i> Create scheme
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-7">
+        <div class="card">
+          <div class="card-header fw-semibold"><i class="bi bi-box-seam me-1"></i> Available schemes</div>
+          <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+              <thead class="table-light">
+                <tr>
+                  <th>Code</th>
+                  <th>Name</th>
+                  <th class="text-end">Benefit</th>
+                  <th class="text-end">Age</th>
+                  <th class="text-end">Income ≤</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr th:each="s : ${schemes}">
+                  <td class="fw-semibold" th:text="${s.code}">CODE</td>
+                  <td th:text="${s.name}">Name</td>
+                  <td class="text-end" th:text="${s.benefitAmount}">0</td>
+                  <td class="text-end" th:text="${s.minAge} + '–' + ${s.maxAge}">0-0</td>
+                  <td class="text-end" th:text="${s.maxAnnualIncome}">0</td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(schemes)}">
+                  <td colspan="5" class="text-center text-secondary py-4">No schemes yet</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </th:block>
+</html>
+

@@ -1,0 +1,70 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="fragments/layout :: layout('Blockchain Explorer','Block-level view of the welfare ledger with integrity status', ~{::content})">
+  <th:block th:fragment="content">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <form class="row g-2 align-items-end" method="get">
+        <div class="col-md-4">
+          <label class="form-label small text-secondary">Search by hash</label>
+          <input class="form-control form-control-sm" type="text" name="hash" th:value="${hashQuery}" placeholder="Block or previous hash" />
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small text-secondary">Search by beneficiary ID</label>
+          <input class="form-control form-control-sm" type="text" name="beneficiaryId" th:value="${beneficiaryIdQuery}" placeholder="Beneficiary identifier in details" />
+        </div>
+        <div class="col-md-4 d-flex gap-2">
+          <button type="submit" class="btn btn-sm btn-primary mt-3">
+            <i class="bi bi-search me-1"></i>Search
+          </button>
+          <a href="/blockchain" class="btn btn-sm btn-outline-secondary mt-3">Reset</a>
+        </div>
+      </form>
+      <div class="text-end">
+        <div th:if="${verification.valid}" class="badge text-bg-success">
+          <i class="bi bi-shield-check me-1"></i>Chain valid
+          <span class="ms-1 small text-light-50" th:text="'('+${verification.checkedBlocks}+' blocks)'">blocks</span>
+        </div>
+        <div th:if="${!verification.valid}" class="badge text-bg-danger">
+          <i class="bi bi-exclamation-triangle me-1"></i>Chain tampered
+        </div>
+        <div class="small text-secondary mt-1" th:if="${!verification.valid}" th:text="${verification.firstError}">error</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="fw-semibold"><i class="bi bi-box-seam me-1"></i> Blocks</span>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>Block #</th>
+              <th>Timestamp</th>
+              <th>Event</th>
+              <th>Subject</th>
+              <th>Prev hash</th>
+              <th>Merkle root</th>
+              <th>Block hash</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="b : ${blocks}">
+              <td class="text-secondary" th:text="${b.blockNumber} ?: ${b.id}">1</td>
+              <td class="text-secondary" th:text="${#temporals.format(b.createdAt,'yyyy-MM-dd HH:mm:ss')}">time</td>
+              <td class="fw-semibold" th:text="${b.eventType}">EVENT</td>
+              <td><span th:text="${b.subjectType}">X</span>#<span th:text="${b.subjectId}">1</span></td>
+              <td class="font-monospace text-truncate" style="max-width: 180px" th:text="${b.prevHash}">prev</td>
+              <td class="font-monospace text-truncate" style="max-width: 180px" th:text="${b.merkleRoot} ?: '-'">merkle</td>
+              <td class="font-monospace text-truncate" style="max-width: 220px" th:text="${b.hash}">hash</td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(blocks)}">
+              <td colspan="7" class="text-center text-secondary py-4">No blocks found for current filter</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </th:block>
+</html>
+

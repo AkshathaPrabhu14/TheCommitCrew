@@ -1,0 +1,72 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="fragments/layout :: layout('Monitoring','Risk-based oversight before and after disbursement', ~{::content})">
+  <th:block th:fragment="content">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span class="fw-semibold"><i class="bi bi-eye me-1"></i> Latest applications (risk-based)</span>
+        <a class="btn btn-sm btn-outline-primary" href="/apply">New application</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>#</th>
+              <th>Beneficiary</th>
+              <th>Scheme</th>
+              <th>Eligibility</th>
+              <th>Risk</th>
+              <th>Status</th>
+              <th class="w-25">Signals / Notes</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="a : ${applications}">
+              <td class="text-secondary" th:text="${a.id}">1</td>
+              <td class="fw-semibold" th:text="${a.beneficiary.fullName}">Name</td>
+              <td th:text="${a.scheme.code}">SCM</td>
+              <td>
+                <span class="badge" th:classappend="${a.eligibilityPassed} ? ' text-bg-success' : ' text-bg-danger'"
+                      th:text="${a.eligibilityPassed} ? 'PASS' : 'FAIL'">PASS</span>
+              </td>
+              <td>
+                <span class="badge"
+                      th:classappend="${a.riskScore >= 70} ? ' text-bg-danger' :
+                                      (${a.riskScore >= 40} ? ' text-bg-warning' : ' text-bg-success')"
+                      th:text="${a.riskScore}">
+                  0
+                </span>
+              </td>
+              <td>
+                <span class="badge"
+                      th:classappend="${a.status.name()=='APPROVED'} ? ' text-bg-success' :
+                                      (${a.status.name()=='REJECTED'} ? ' text-bg-danger' :
+                                      (${a.status.name()=='NEEDS_REVIEW'} ? ' text-bg-warning' : ' text-bg-secondary'))"
+                      th:text="${a.status}">
+                  SUBMITTED
+                </span>
+              </td>
+              <td class="small">
+                <div th:if="${a.riskSignals}" th:text="${a.riskSignals}">signals</div>
+                <div class="text-secondary" th:if="${a.decisionNotes}" th:text="${a.decisionNotes}">notes</div>
+              </td>
+              <td>
+                <form th:action="@{/applications/approve}" method="post" th:if="${currentRole} == 'ADMIN'">
+                  <input type="hidden" name="id" th:value="${a.id}" />
+                  <button type="submit" class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-check2-circle me-1"></i>Approve
+                  </button>
+                </form>
+              </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(applications)}">
+              <td colspan="7" class="text-center text-secondary py-4">No applications yet</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </th:block>
+</html>
+

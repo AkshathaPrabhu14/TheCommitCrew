@@ -1,0 +1,165 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="fragments/layout :: layout('Dashboard','Real-time monitoring + early fraud prevention', ~{::content})">
+  <th:block th:fragment="content">
+    <div class="row g-3 mb-3">
+      <div class="col-md-3">
+        <div class="card stat-card">
+          <div class="card-body">
+            <div class="d-flex justify-content-between">
+              <div>
+                <div class="text-secondary small">Beneficiaries</div>
+                <div class="display-6 fw-semibold" th:text="${beneficiaryCount}">0</div>
+              </div>
+              <div class="icon-bubble bg-primary-subtle text-primary"><i class="bi bi-people"></i></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card stat-card">
+          <div class="card-body">
+            <div class="d-flex justify-content-between">
+              <div>
+                <div class="text-secondary small">Schemes</div>
+                <div class="display-6 fw-semibold" th:text="${schemeCount}">0</div>
+              </div>
+              <div class="icon-bubble bg-success-subtle text-success"><i class="bi bi-box-seam"></i></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card stat-card">
+          <div class="card-body">
+            <div class="d-flex justify-content-between">
+              <div>
+                <div class="text-secondary small">Applications</div>
+                <div class="display-6 fw-semibold" th:text="${applicationCount}">0</div>
+              </div>
+              <div class="icon-bubble bg-warning-subtle text-warning"><i class="bi bi-clipboard2-check"></i></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card stat-card">
+          <div class="card-body">
+            <div class="d-flex justify-content-between">
+              <div>
+                <div class="text-secondary small">Disbursements</div>
+                <div class="display-6 fw-semibold" th:text="${disbursementCount}">0</div>
+              </div>
+              <div class="icon-bubble bg-info-subtle text-info"><i class="bi bi-cash-coin"></i></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-lg-7">
+        <div class="card">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <span class="fw-semibold"><i class="bi bi-activity me-1"></i> Recent applications</span>
+            <a class="btn btn-sm btn-outline-primary" href="/apply">New application</a>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+              <thead class="table-light">
+                <tr>
+                  <th>#</th>
+                  <th>Beneficiary</th>
+                  <th>Scheme</th>
+                  <th>Status</th>
+                  <th>Risk</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr th:each="a : ${recentApplications}">
+                  <td class="text-secondary" th:text="${a.id}">1</td>
+                  <td th:text="${a.beneficiary.fullName}">Name</td>
+                  <td th:text="${a.scheme.code}">SCM</td>
+                  <td>
+                    <span class="badge"
+                          th:classappend="${a.status.name()=='APPROVED'} ? ' text-bg-success' :
+                                          (${a.status.name()=='REJECTED'} ? ' text-bg-danger' :
+                                          (${a.status.name()=='NEEDS_REVIEW'} ? ' text-bg-warning' : ' text-bg-secondary'))"
+                          th:text="${a.status}">
+                      SUBMITTED
+                    </span>
+                  </td>
+                  <td>
+                    <span class="badge"
+                          th:classappend="${a.riskScore >= 70} ? ' text-bg-danger' :
+                                          (${a.riskScore >= 40} ? ' text-bg-warning' : ' text-bg-success')"
+                          th:text="${a.riskScore}">
+                      0
+                    </span>
+                  </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(recentApplications)}">
+                  <td colspan="5" class="text-center text-secondary py-4">No applications yet</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <div class="card mb-3">
+          <div class="card-header fw-semibold"><i class="bi bi-send-check me-1"></i> Recent disbursements</div>
+          <div class="table-responsive">
+            <table class="table table-sm mb-0 align-middle">
+              <thead class="table-light">
+                <tr>
+                  <th>Ref</th>
+                  <th>Status</th>
+                  <th class="text-end">Amount</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr th:each="d : ${recentDisbursements}">
+                  <td class="text-secondary" th:text="${d.transferRef}">TRX</td>
+                  <td>
+                    <span class="badge"
+                          th:classappend="${d.status.name()=='SETTLED'} ? ' text-bg-success' :
+                                          (${d.status.name()=='FAILED'} ? ' text-bg-danger' :
+                                          (${d.status.name()=='SENT'} ? ' text-bg-info' : ' text-bg-secondary'))"
+                          th:text="${d.status}">
+                      SETTLED
+                    </span>
+                  </td>
+                  <td class="text-end" th:text="${d.amount}">0</td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(recentDisbursements)}">
+                  <td colspan="3" class="text-center text-secondary py-3">No disbursements yet</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header fw-semibold"><i class="bi bi-link-45deg me-1"></i> Transparency ledger (latest)</div>
+          <div class="list-group list-group-flush small">
+            <div class="list-group-item" th:each="e : ${recentLedger}">
+              <div class="d-flex justify-content-between">
+                <div class="fw-semibold" th:text="${e.eventType}">EVENT</div>
+                <div class="text-secondary" th:text="${#temporals.format(e.createdAt,'HH:mm:ss')}">time</div>
+              </div>
+              <div class="text-secondary">
+                <span th:text="${e.subjectType}">SUBJ</span>#<span th:text="${e.subjectId}">1</span>
+              </div>
+              <div class="text-truncate font-monospace" th:text="${e.hash}">hash</div>
+            </div>
+            <div class="list-group-item text-center text-secondary py-3" th:if="${#lists.isEmpty(recentLedger)}">
+              No ledger entries yet
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </th:block>
+</html>
+

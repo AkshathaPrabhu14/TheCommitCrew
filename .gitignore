@@ -1,0 +1,75 @@
+# OS / system files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store
+
+# Node / JavaScript
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# Build outputs
+dist/
+build/
+out/
+.next/
+.nuxt/
+
+# TypeScript
+*.tsbuildinfo
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.venv/
+venv/
+env/
+
+# Rust / Cargo
+target/
+
+# Go
+bin/
+pkg/
+
+# Logs
+logs/
+*.log
+*.log.*
+
+# Coverage / test output
+coverage/
+.nyc_output/
+pytest.xml
+coverage.xml
+lcov.info
+
+# Environment & secrets
+.env
+.env.*
+*.pem
+*.key
+*.crt
+*.p12
+
+# IDE / editor settings
+.vscode/
+.idea/
+*.iml
+.vs/
+
+# Misc
+.DS_Store
+.cache/
+.sass-cache/
+

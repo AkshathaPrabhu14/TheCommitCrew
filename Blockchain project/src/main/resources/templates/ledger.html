@@ -1,0 +1,44 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="fragments/layout :: layout('Ledger','Immutable, hash-chained event trail for transparency', ~{::content})">
+  <th:block th:fragment="content">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <div class="text-secondary small">
+        Showing latest <span class="fw-semibold" th:text="${limit}">50</span> entries.
+        H2 Console: <a href="/h2" target="_blank">/h2</a> (JDBC: <span class="font-monospace">jdbc:h2:mem:welfare_guard</span>)
+      </div>
+      <a class="btn btn-sm btn-outline-secondary" href="/ledger?limit=200"><i class="bi bi-clock-history me-1"></i>Load more</a>
+    </div>
+
+    <div class="card">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>#</th>
+              <th>Event</th>
+              <th>Subject</th>
+              <th>Timestamp</th>
+              <th>Prev hash</th>
+              <th>Hash</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="e : ${entries}">
+              <td class="text-secondary" th:text="${e.id}">1</td>
+              <td class="fw-semibold" th:text="${e.eventType}">EVENT</td>
+              <td><span th:text="${e.subjectType}">X</span>#<span th:text="${e.subjectId}">1</span></td>
+              <td class="text-secondary" th:text="${#temporals.format(e.createdAt,'yyyy-MM-dd HH:mm:ss')}">time</td>
+              <td class="font-monospace text-truncate" style="max-width: 220px" th:text="${e.prevHash}">prev</td>
+              <td class="font-monospace text-truncate" style="max-width: 220px" th:text="${e.hash}">hash</td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(entries)}">
+              <td colspan="6" class="text-center text-secondary py-4">No ledger entries yet</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </th:block>
+</html>
+

@@ -1,0 +1,50 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="fragments/layout :: layout('Disbursements','End-to-end payout tracking with failure visibility', ~{::content})">
+  <th:block th:fragment="content">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span class="fw-semibold"><i class="bi bi-cash-coin me-1"></i> Latest disbursements</span>
+        <a class="btn btn-sm btn-outline-primary" href="/apply">Create new application</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>Transfer ref</th>
+              <th>Status</th>
+              <th>Application</th>
+              <th>Beneficiary</th>
+              <th>Scheme</th>
+              <th class="text-end">Amount</th>
+              <th class="text-secondary">Failure reason</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="d : ${disbursements}">
+              <td class="font-monospace text-secondary" th:text="${d.transferRef}">TRX-XXXX</td>
+              <td>
+                <span class="badge"
+                      th:classappend="${d.status.name()=='SETTLED'} ? ' text-bg-success' :
+                                      (${d.status.name()=='FAILED'} ? ' text-bg-danger' :
+                                      (${d.status.name()=='SENT'} ? ' text-bg-info' : ' text-bg-secondary'))"
+                      th:text="${d.status}">
+                  SETTLED
+                </span>
+              </td>
+              <td class="text-secondary">#<span th:text="${d.application.id}">1</span></td>
+              <td class="fw-semibold" th:text="${d.application.beneficiary.fullName}">Name</td>
+              <td th:text="${d.application.scheme.code}">SCM</td>
+              <td class="text-end" th:text="${d.amount}">0</td>
+              <td class="small text-secondary" th:text="${d.failureReason} ?: '-'">-</td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(disbursements)}">
+              <td colspan="7" class="text-center text-secondary py-4">No disbursements yet</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </th:block>
+</html>
+
