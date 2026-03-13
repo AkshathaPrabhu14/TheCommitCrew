@@ -85,4 +85,18 @@ Then open `http://localhost:5173` in your browser.
 - Use Kaggle credit-card fraud and PaySim datasets with the preprocessing pipeline in `backend/data_pipeline/` to prototype fraud models.
 - Use SECC-like household data and Indian Census district tables mapped via `data/reference/district_mapping_template.csv` for eligibility and leakage models.
 - Replace the current heuristic risk scorer in `backend/app/services/risk.py` with a trained model that consumes the processed feature tables.
+- Datasets Used
+The project uses multiple datasets to simulate different components of the governance pipeline:
+Credit Card Fraud Dataset
+Used to train the fraud detection model.
+https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud
+PaySim Financial Fraud Dataset
+Used to model financial transaction behavior and anomalies.
+https://www.kaggle.com/datasets/ealaxi/paysim1
+SECC Household Dataset
+Used for beneficiary eligibility and socioeconomic indicators.
+https://secc.dord.gov.in/
+Indian Census District Data
+Used to compute district-level risk indicators and demographic features.
+https://censusindia.gov.in/
 
